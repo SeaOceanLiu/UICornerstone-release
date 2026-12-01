@@ -328,6 +328,10 @@ PROP_CONSTEXPR const char* kItemEditorGap          = "item-editor-gap";
 PROP_CONSTEXPR const char* kItemEditorAlign        = "item-editor-align";
 PROP_CONSTEXPR const char* kItemRowHeight          = "item-row-height";
 PROP_CONSTEXPR const char* kLabelWidth             = "label-width";
+PROP_CONSTEXPR const char* kLabelWrap              = "label-wrap";              // CR20261127005
+PROP_CONSTEXPR const char* kLabelWrapMaxLines      = "label-wrap-max-lines";    // CR20261127005：0=不限
+PROP_CONSTEXPR const char* kLabelWrapPadY          = "label-wrap-pad-y";        // CR20261128002：多行上下留白
+PROP_CONSTEXPR const char* kLabelWrapLineGap       = "label-wrap-line-gap";     // CR20261128002：多行行间距
 PROP_CONSTEXPR const char* kItemShadow             = "item-shadow";            // item 阴影开关（P032）
 PROP_CONSTEXPR const char* kTreeItemShadowOffsetX  = "item-shadow-offset-x";   // P0-26
 PROP_CONSTEXPR const char* kTreeItemShadowOffsetY  = "item-shadow-offset-y";   // P0-26
@@ -626,6 +630,8 @@ PROP_CONSTEXPR const char* kJsonRows                = "rows";
 PROP_CONSTEXPR const char* kJsonSortable            = "sortable";
 PROP_CONSTEXPR const char* kJsonIcon                = "icon";                // 列头/行图标（StatusBar icon 机制）
 PROP_CONSTEXPR const char* kJsonCellControls        = "cellControls";        // 单元格级控件 [{"col","control"}]
+PROP_CONSTEXPR const char* kCellLayoutLeading       = "leading";           // cellControls[].layout：图标槽（缺省，向后兼容）
+PROP_CONSTEXPR const char* kCellLayoutFill          = "fill";              // cellControls[].layout：填满单元格
 PROP_CONSTEXPR const char* kJsonFlowWeight = "flow-weight";
 PROP_CONSTEXPR const char* kJsonAnchorOffset        = "anchorOffset";
 PROP_CONSTEXPR const char* kJsonGrid                = "grid";
@@ -665,6 +671,13 @@ PROP_CONSTEXPR const char* kJsonExpanded            = "expanded";
 PROP_CONSTEXPR const char* kJsonUserData            = "userData";
 // TreeView item 级增强（二期）：前置控件容器 + 逐 Item 字体/间隔
 PROP_CONSTEXPR const char* kJsonLeadingControl      = "leadingControl";   // 前置控件描述（复用控件 JSON：type/checked/image 等）
+// CR20261121001：标准加载器槽控件 JSON 键
+PROP_CONSTEXPR const char* kJsonEditorControl     = "editorControl";
+PROP_CONSTEXPR const char* kJsonEditorWidth       = "editorWidth";
+PROP_CONSTEXPR const char* kJsonEditorGap         = "editorGap";
+PROP_CONSTEXPR const char* kJsonEditorAlign       = "editorAlign";
+PROP_CONSTEXPR const char* kJsonNodeRowHeight     = "rowHeight";
+PROP_CONSTEXPR const char* kJsonMaxNestDepth      = "max-nest-depth";
 PROP_CONSTEXPR const char* kJsonLeadingGap          = "leadingGap";       // 控件容器与文本之间的间隔（局部 px）
 PROP_CONSTEXPR const char* kJsonItemFont            = "font";             // 逐 Item 字体枚举（如 "maplemono-nf-cn-regular"）
 PROP_CONSTEXPR const char* kJsonItemFontSize        = "size";             // 逐 Item 字号（0 = 继承 TreeView 级）
@@ -879,6 +892,9 @@ PROP_CONSTEXPR const char* kThemeCatScrollBar      = "scrollbar";
 PROP_CONSTEXPR const char* kThemeCatPopup          = "popup";
 PROP_CONSTEXPR const char* kThemeCatConfirmPopup   = "confirmpopup";
 PROP_CONSTEXPR const char* kThemeCatDialog         = "dialog";
+PROP_CONSTEXPR const char* kThemeCatTooltip        = "tooltip";   // CR20261127004
+PROP_CONSTEXPR const char* kTooltipThemeClass      = "tooltip";   // CR20261127004：CSS class
+PROP_CONSTEXPR const char* kTooltip                = "tooltip";   // CR20261129003：控件级显式提示（属性键；与主题类命名空间不同）
 
 // 颜色通道
 PROP_CONSTEXPR const char* kChannelR               = "r";

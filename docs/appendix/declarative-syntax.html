@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="../assets/UICornerstone_Logo.svg">
 <link rel="icon" type="image/png" sizes="256x256" href="../assets/UICornerstone_Logo_256.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>6 声明式 UI 语法速查表 - UICornerstone v1.2.0 用户手册</title>
+<title>6 声明式 UI 语法速查表 - UICornerstone v1.3.0 用户手册</title>
 <link rel="stylesheet" href="../css/style.css">
 <script id="nav-data" src="../assets/nav.js" data-prefix="../" data-current="appendix/declarative-syntax.html"></script>
 </head>
@@ -37,7 +37,7 @@
 
 <h2>6.2 控件通用键</h2>
 
-<p class="note">拖拽框架通用键（P0-94）：<code>draggable</code>（可拖源；tree/list/tab 自动元素载荷）/ <code>droppable</code>（可放置目标）/ <code>reorderable</code>（同控件内置换序，<strong>自含</strong>：无需 draggable/droppable；tree 换序·换父 / list 行 / tab 页）/ <code>drag-threshold</code>（默认 4）/ <code>drag-visual</code>（默认视觉）。详见 <a href="../advanced/drag-drop.html">5.7 拖拽框架</a>。事件（C ABI/Binding SetCallback）：<code>drag-start</code> / <code>drag-over</code> / <code>drop</code> / <code>drag-end</code> / <code>reordered</code> / <code>tab-reordered</code>；<code>drag-over</code> 内 <code>SetBool("drag-accept", 0)</code> 可拒绝。</p>
+<p class="note">拖拽框架通用键（P0-94）：<code>draggable</code>（可拖源；tree/list/tab 自动元素载荷）/ <code>droppable</code>（可放置目标）/ <code>reorderable</code>（同控件内置换序，<strong>自含</strong>：无需 draggable/droppable；tree 换序·换父 / list 行 / tab 页）/ <code>drag-threshold</code>（默认 4）/ <code>drag-visual</code>（默认视觉）。详见 <a href="../advanced/drag-drop.html">5.7 拖拽框架</a>。事件（C ABI/Binding SetCallback）：<code>drag-start</code> / <code>drag-over</code> / <code>drop</code> / <code>drag-end</code> / <code>reordered</code> / <code>tab-reordered</code>；<code>drag-over</code> 内 <code>SetBool("drag-accept", 0)</code> 可拒绝。<b>CR20261129003</b>：通用键 <code>tooltip</code>（String，控件级显式提示；空串回退自动截断提示；主题规则忽略该键）。</p>
 
 <table>
 <tr><th>键</th><th>类型</th><th>说明</th></tr>
@@ -70,6 +70,9 @@
   "rect":{"x":280,"y":140,"w":100,"h":35}, "caption":"Submit", "font-size":16,
   "shadow":{"enabled":false,"offset":{"x":1,"y":1}},
   "caption-label":{"caption":"Submit", "font":{"size":16}, "alignment":"center"},  // 可选：自定义内部标题 Label（对象；与属性键同键）
+  // CR20261127003：允许 caption:""；对象存在即创建 Label（未运行期 GetPtr 也可）；
+  //   未写 caption-label.caption 时沿用顶层 caption；顶层 font/font-size/colors 转发给内嵌 Label；
+  //   显式内嵌字段仍 inner wins。顶层 alignment 不是 Button 键，caption 对齐请写 caption-label.alignment。
   "colors":{"background":{"normal":"#4060A0FF","hover":"#5080C0FF","pressed":"#305090FF"},
             "border":{"normal":"#6080C0FF"},"text":{"normal":"#FFFFFFFF"}},
   // CR20261116001：caption-label 内嵌 Label（Button/CheckBox 同契约）
@@ -117,7 +120,7 @@
   "context-menu": { "items": [
     { "caption":"Open", "shortcut":"Ctrl+O", "events":{"onClick":"onOpen"} },
     { "type":"separator" }, { "caption":"Delete", "onClick":"onDelete" } ] } }</code></pre>
-<p>控件级 <code>context-menu</code> 键：<code>items[]</code> 字段复用 MenuPanel 解析（caption / shortcut / type:separator / icon / leading 等）。独立 <code>type:"context-menu"</code> 自 CR20261109003 起支持 <code>items[]</code> 的 caption/shortcut/separator/onClick（events 优先）；嵌套子菜单 V1 不支持。CR20261112002：独立类型可选 <code>rect</code> 持久化位置，items 非空时外框 w/h 自动等于内容尺寸、x/y 保持；空菜单保留 rect。CR20261113001：写 <code>rect</code> 后为绝对定位，设计态 <code>visible=1</code> / 重复显隐 / items 增删都不会被视口居中重置；未写 <code>rect</code> 时保留旧默认居中。</p>
+<p>控件级 <code>context-menu</code> 键：<code>items[]</code> 字段复用 MenuPanel 解析（caption / shortcut / type:separator / icon / leading 等）。独立 <code>type:"context-menu"</code> 自 CR20261109003 起支持 <code>items[]</code> 的 caption/shortcut/separator/onClick（events 优先），CR20261121001 起补 <code>leadingControl</code>/<code>leadingGap</code>；嵌套子菜单 V1 不支持。CR20261112002：独立类型可选 <code>rect</code> 持久化位置，items 非空时外框 w/h 自动等于内容尺寸、x/y 保持；空菜单保留 rect。CR20261113001：写 <code>rect</code> 后为绝对定位，设计态 <code>visible=1</code> / 重复显隐 / items 增删都不会被视口居中重置；未写 <code>rect</code> 时保留旧默认居中。</p>
 
 <h3>edit-box</h3>
 <pre><code>{ "type":"edit-box", "id":"nameEdit",
@@ -149,11 +152,12 @@
   "multi-select":true, "selected-index":0, "row-height":28, "header-height":28,
   "gridlines":true, "hover":true, "min-column-width":20, "cycle-navigation":true,
   "sort-column":0, "sort-ascending":true,
-  "columns": [ { "title":"名称", "width":180, "sortable":true, "icon":"provider:icons/name" } ],
-  "rows": [ { "id":"f1", "cells":["main.cpp","2.1 KB"], "icon":"provider:icons/file",
-              "cellControls":[ { "col":1, "control":{ "type":"check-box" } } ] } ],
+  "columns": [ { "title":"名称", "width":180, "sortable":true, "icon":"provider:icons/name" },
+               { "title":"大小", "width":80 }, { "title":"操作", "width":80 } ],
+  "rows": [ { "id":"f1", "cells":["main.cpp","2.1 KB",""], "icon":"provider:icons/file",
+              "cellControls":[ { "col":2, "layout":"fill", "control":{ "type":"button", "caption":"编辑" } } ] } ],
   "events": { "onSelectionChanged":"onSel", "onColumnSort":"onSort" } }</code></pre>
- <p>属性键：<code>mode</code>（multi/single）/ <code>multi-select</code> / <code>selected-index</code> / <code>row-height</code> / <code>header-height</code> / <code>gridlines</code> / <code>horizontal-gridlines</code> / <code>hover</code> / <code>min-column-width</code> / <code>cycle-navigation</code> / <code>sort-column</code> / <code>sort-ascending</code> / <code>font</code>（<code>{name,size,style}</code>）/ <code>font-size</code>；<code>columns[]</code>/<code>rows[]</code> 见样例（<code>c</code>… <code>columns.icon</code> / <code>rows.icon</code> / <code>rows.cellControls[]</code>）。</p>
+ <p>属性键：<code>mode</code>（multi/single）/ <code>multi-select</code> / <code>selected-index</code> / <code>row-height</code> / <code>header-height</code> / <code>gridlines</code> / <code>horizontal-gridlines</code> / <code>hover</code> / <code>min-column-width</code> / <code>cycle-navigation</code> / <code>sort-column</code> / <code>sort-ascending</code> / <code>font</code>（<code>{name,size,style}</code>）/ <code>font-size</code>；<code>columns[]</code>/<code>rows[]</code> 见样例（<code>c</code>… <code>columns.icon</code> / <code>rows.icon</code> / <code>rows.cellControls[]</code>）。<code>cellControls[].layout</code>：<code>leading</code>（缺省，图标槽）或 <code>fill</code>（填满单元格）。check-box 的 JSON <code>checked: true/false</code> 是 <code>check-state</code> 的兼容别名（显式 <code>check-state</code> 优先）。</p>
 
 <h3>menu-bar（默认顶层独立；v1.1.1 起支持挂入布局容器作为普通子项）</h3>
 <p>顶层用法（缺省）：菜单栏全宽贴顶（挂到 Bench 时自动布置）。容器内用法（v1.1.1）：作为 panel / v-flow 子项时挂入即自动切换手动定位、参与引擎重排，无需 <code>manual-position</code>。</p>
@@ -270,6 +274,8 @@
 <pre><code>{ "type":"tree-view", "id":"tree",
   "rect":{"x":20,"y":20,"w":240,"h":300},
   "indent-width":16, "row-height":22, "cycle-navigation":false, "default-expand":true,
+  "label-width":120, "label-wrap":true, "label-wrap-max-lines":3,
+  "label-wrap-pad-y":1, "label-wrap-line-gap":2,
   "label-editing":true, "read-only-ids":"group1",
   "items":[ { "id":"root","label":"Root","expanded":true,"userData":"extra",
               "children":[ { "id":"child1","label":"Child 1" } ] } ],
@@ -464,6 +470,9 @@ reloader.poll();                 // 每帧调用（默认 30 帧检查一次）
 reloader.setPollInterval(15);    // 调整间隔
 reloader.reload();               // 手动触发</code></pre>
 
+<h3>槽控件（CR20261121001）</h3>
+<p style="text-align:center"><img src="../assets/controls/slot-controls.png" alt="声明式槽控件示例：TreeView 编辑器、ListView 行列、Tab/Status 前置槽" style="max-width:100%;border:1px solid #333;border-radius:8px;"></p>
+<p><code>tree-view.items[]</code> 支持 <code>editorControl/editorWidth/editorGap/editorAlign/rowHeight</code>；<code>list-view.rows[]/columns[]</code>、<code>tab-control.tabs[]</code>、<code>status-bar.items[]</code> 支持 <code>leadingControl</code>（递归控件对象）。根级可选 <code>max-nest-depth</code>（1..64，默认 8，单次解析生效）。Tab/Status 声明式槽挂树可交互并抑制宿主点击；CABI legacy 槽不抑制。</p>
 <div class="chapter-nav">
   <a href="../integration.html">← 5.11 嵌入到你的逻辑回路中</a>
   <a href="properties.html">下一节：7 属性速查表 →</a>

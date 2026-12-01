@@ -133,7 +133,7 @@
         },
         "caption-label": {
           "type": "object",
-          "description": "内嵌标题 Label（CR20261116001：属性级 x-embedded-control 指引）",
+          "description": "内嵌标题 Label（CR20261116001：属性级 x-embedded-control 指引；CR20261127003：允许空 caption，未写 caption 时沿用顶层 caption，顶层 font/font-size/colors 转发，显式内嵌值优先）",
           "x-embedded-control": {
             "schema": "label",
             "handle": "caption-label",
@@ -290,6 +290,10 @@
             "indeterminate"
           ],
           "x-default": "unchecked"
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "兼容别名：true=checked / false=unchecked；显式 check-state 优先"
         },
         "cross-color": {
           "$ref": "#/$defs/color"
@@ -630,6 +634,11 @@
           "type": "boolean",
           "x-default": "true",
           "description": "P0-94：默认视觉开关（ghost/落点指示）"
+        },
+        "tooltip": {
+          "type": "string",
+          "x-default": "",
+          "description": "CR20261129003：控件级显式提示文本（悬停显示；空串回退自动截断提示；与 .tooltip 主题类命名空间不同）"
         }
       }
     },
@@ -940,6 +949,10 @@
           "items": {
             "type": "object",
             "properties": {
+              "leadingControl": {
+                "type": "object",
+                "description": "CR20261121001：列头槽控件（递归控件；宿主拥有）"
+              },
               "icon": {
                 "type": "string",
                 "description": "列头图标（资源引用 provider:…）"
@@ -1064,9 +1077,26 @@
         },
         "rows": {
           "type": "array",
-          "description": "行定义 [{id,cells[],cellControls:[{col,control}]}]（元素宽松；P0-66②：cells 元素支持字符串或对象 {text,background-color(串/对象四态 normal+hover),hover-background-color,text-color,font-size,font-name,text-shadow,text-shadow-offset-x/y}）",
+          "description": "行定义 [{id,cells[],cellControls:[{col,layout,control}]}]（元素宽松；P0-66②：cells 元素支持字符串或对象 {text,background-color(串/对象四态 normal+hover),hover-background-color,text-color,font-size,font-name,text-shadow,text-shadow-offset-x/y}；cellControls[].layout 缺省 leading）",
           "items": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "leadingControl": { "type": "object", "description": "CR20261121001：行前置槽控件（递归控件；宿主拥有）" },
+              "cellControls": {
+                "type": "array",
+                "description": "单元格控件；layout=leading（缺省，图标槽）或 fill（填满单元格）",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "col": { "type": "integer", "minimum": 0 },
+                    "layout": { "type": "string", "enum": ["leading", "fill"], "x-default": "leading" },
+                    "control": { "type": "object" }
+                  },
+                  "required": ["col", "control"],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "selected-index": {
@@ -1192,6 +1222,7 @@
     "layout-root": {
       "type": "object",
       "properties": {
+        "max-nest-depth": { "type": "integer", "minimum": 1, "maximum": 64, "x-default": "8", "description": "CR20261121001：本次解析递归深度上限（根级单次覆盖）" },
         "components": {
           "type": "object",
           "description": "组件定义（动态机制，校验器跳过）"
@@ -1559,13 +1590,15 @@
         },
         "items": {
           "type": "array",
-          "description": "CR20261109003：独立右键菜单项；V1 仅支持 caption/shortcut/type:separator/events.onClick（兼容 items[].onClick）；不支持嵌套子菜单/icon",
+          "description": "CR20261109003：独立右键菜单项；V1 支持 caption/shortcut/type:separator/events.onClick（兼容 items[].onClick）；CR20261121001 补 leadingControl/leadingGap；不支持嵌套子菜单/icon",
           "items": {
             "type": "object",
             "properties": {
               "caption": { "type": "string" },
               "shortcut": { "type": "string" },
               "type": { "type": "string", "enum": ["separator"] },
+              "leadingControl": { "type": "object", "description": "CR20261121001：菜单项前置槽控件（递归控件 JSON）" },
+              "leadingGap": { "type": "number", "minimum": 0, "x-default": "6" },
               "events": {
                 "type": "object",
                 "properties": { "onClick": { "type": "string" } },
@@ -2114,6 +2147,8 @@
           "items": {
             "type": "object",
             "properties": {
+              "leadingControl": { "type": "object", "description": "CR20261121001：段槽控件（递归控件；挂树可交互）" },
+              "icon": { "type": "string", "description": "legacy 图标（Actor 资源引用；与 leadingControl 并存时 leading 优先）" },
               "text-color": {
                 "description": "#RRGGBB[AA] 字符串（=normal）或 {normal,hover,pressed,disabled} 对象",
                 "oneOf": [
@@ -2209,7 +2244,10 @@
           "type": "array",
           "description": "页定义 [{title,icon,page:{控件JSON}}]（page 递归解析，缺 rect 铺满内容区；元素宽松校验）",
           "items": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "leadingControl": { "type": "object", "description": "CR20261121001：页签槽控件（递归控件；挂树可交互）" }
+            }
           }
         },
         "colors": {
@@ -2370,6 +2408,31 @@
           "x-default": "0",
           "description": "CR20261117002：标签文本列宽（逻辑 px）；0=逐行自适应；>0 时编辑器为全局列（maxLabelStart + labelWidth + gap）"
         },
+        "label-wrap": {
+          "type": "boolean",
+          "x-default": "false",
+          "description": "CR20261127005：节点标签按标签列可用宽自动换行；行高按行数增长，编辑器整行居中"
+        },
+        "label-wrap-max-lines": {
+          "type": "integer",
+          "minimum": 0,
+          "x-default": "0",
+          "description": "CR20261127005：换行最大行数；0=不限；>0 超限最后一行省略号，完整文本由 Tooltip 兜底"
+        },
+        "label-wrap-pad-y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 128,
+          "x-default": "3",
+          "description": "CR20261128002：多行 label-wrap 文本块上下留白（逻辑 px；单行不叠加）"
+        },
+        "label-wrap-line-gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 128,
+          "x-default": "3",
+          "description": "CR20261128002：多行 label-wrap 行间距（逻辑 px）"
+        },
         "read-only-ids": {
           "type": "string",
           "description": "P0-112：只读节点 id 逗号串（仍可进入编辑，EditBox 只读）"
@@ -2403,7 +2466,14 @@
           "type": "array",
           "description": "节点树 [{id,label,expanded,userData,children,leadingControl,leadingGap,leadingAlign,font,size,text-color,background-color,hover-background-color,text-shadow,text-shadow-offset-x/y}]（元素键走全局层；样式键 P0-62②，text-color 字符串=normal/对象=四态，未设继承控件级；hover-background-color 独立悬停色 P0-75）",
           "items": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "editorControl": { "type": "object", "description": "CR20261121001：行内编辑器槽控件 JSON（递归控件；树拥有）" },
+              "editorWidth": { "type": "number", "minimum": 0, "x-default": "0", "description": "0=占满剩余宽；>0 固定宽（逻辑 px）" },
+              "editorGap": { "type": "number", "minimum": 0, "x-default": "6" },
+              "editorAlign": { "$ref": "#/$defs/align9" },
+              "rowHeight": { "type": "number", "minimum": 0, "x-default": "0", "description": "0=继承 tree-view.row-height" }
+            }
           }
         },
         "row-height": {
@@ -2717,5 +2787,5 @@
       "description": "两态 bg/border（dialog/popup/confirm-popup）"
     }
   },
-  "version": "1.2.0"
+  "version": "1.3.0"
 }

@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="../assets/UICornerstone_Logo.svg">
 <link rel="icon" type="image/png" sizes="256x256" href="../assets/UICornerstone_Logo_256.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>4.12 ListView（列表） - UICornerstone v1.2.0 用户手册</title>
+<title>4.12 ListView（列表） - UICornerstone v1.3.0 用户手册</title>
 <link rel="stylesheet" href="../css/style.css">
 <script id="nav-data" src="../assets/nav.js" data-prefix="../" data-current="controls/listview.html"></script>
 </head>
@@ -76,6 +76,7 @@ UICornerstone_ListViewAddRow(g_inst, lv, "f1", 2, cells);
 <tr><td><code>onColumnSort</code></td><td><code>kEventColumnSort</code>（<code>"column-sort"</code>）</td><td>列头排序点击（可排序列）</td><td>grid{row=列索引, col=升序 1 / 降序 0}</td></tr>
 </table>
 <h2>4.12.4 leadingControl</h2><p>列头图标（<code>setColumnLeadingControl</code>）、行首图标（<code>setRowLeadingControl</code>）、单元格控件（<code>setCellLeadingControl</code>）——任意控件，自动挂树定位。</p>
+<p class="note">列 <code>leadingControl</code> 位于表头左侧图标区（<code>columnX + kTextLeftPad</code>，槽宽 = <code>header-height - 8</code>），不是独立列；列标题文本会为它让位。截图中第一列左上角的“C”就是该列的表头前置槽。</p>
 
 
 
@@ -99,14 +100,16 @@ UICornerstone_ListViewAddRow(g_inst, lv, "f1", 2, cells);
   "row-height": 28, "header-height": 28, "gridlines": true, "hover": true,
   "columns": [
     { "title": "名称", "width": 180, "sortable": true, "icon": "provider:icons/name" },
-    { "title": "大小", "width": 80, "sortable": true }
+    { "title": "大小", "width": 80, "sortable": true },
+    { "title": "操作", "width": 80 }
   ],
   "rows": [
-    { "id": "f1", "cells": ["main.cpp", "2.1 KB"], "icon": "provider:icons/file",
-      "cellControls": [ { "col": 1, "control": { "type": "check-box" } } ] }
+    { "id": "f1", "cells": ["main.cpp", "2.1 KB", ""], "icon": "provider:icons/file",
+      "cellControls": [ { "col": 2, "layout": "fill", "control": { "type": "button", "caption": "编辑" } } ] }
   ],
   "events": { "onSelectionChanged": "onSel", "onColumnSort": "onSort" }
 }</code></pre>
+<p><code>cellControls[].layout</code>：缺省 <code>leading</code>（图标槽，控件按行高定位并只偏移该单元格文本）；<code>fill</code> 让控件填满单元格（适合按钮/编辑框，不偏移单元格文本）。新增于 CR20261121001 联调补充。</p>
 
 <h2>4.12.6 C++ Binding 样例</h2>
 
@@ -218,6 +221,10 @@ ui->RemoveChild(ui->Root(), panel);   // Set 仅接受无父控件；先摘除�
 ui->ListViewSetCellControl(lv, 0, 0, panel, UI_LIST_CELL_LAYOUT_FILL);
 ui->ListViewClearCellControl(lv, 0, 0);</code></pre>
 
+<h2>4.12.11 行/列前置槽（CR20261121001）</h2>
+<p style="text-align:center"><img src="../assets/controls/listview-slot.png" alt="ListView 列头槽、行前置槽与单元格控件（实际引擎渲染）" style="max-width:100%;border:1px solid #333;border-radius:8px;"></p>
+<p><code>columns[]</code> 与 <code>rows[]</code> 支持 <code>leadingControl</code>（递归控件，宿主拥有并挂树）。列 <code>icon</code> 保持 deferred 警告；列槽替换、删除列、<code>setColumns</code> 重建时统一摘除旧槽。</p>
+<p class="note"><b>CR20261127004 截断文本 Tooltip</b>：文本被列/单元格/控件宽度实际裁剪时，悬停显示完整文本；默认开启，实例级 <code>SetTooltipEnabled/Delay/MaxWidth</code> 可配置；浮层不参与命中/焦点。</p>
 <div class="chapter-nav">
   <a href="label.html">← 4.11 Label</a>
   <a href="luotiani.html">下一节：4.13 LuotiAni（动画） →</a>
